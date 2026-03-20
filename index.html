@@ -1,3 +1,47 @@
+<!--
+================================================================================
+  App:          LaGuardia Student Appointment Feedback App
+  Version:      1.3
+  Released:     March 20, 2026
+  Developed by: Josh Goldblatt using Claude (Anthropic)
+================================================================================
+  CHANGELOG (most recent first)
+--------------------------------------------------------------------------------
+  v1.3  2026-03-20
+    - Fixed CSV parser: quotes are now preserved during the line-splitting
+      pass so that splitRow() can correctly identify quoted fields containing
+      commas (e.g. student names in "Last, First" format)
+    - Both New Student and Continuing Student report formats now parse correctly
+
+  v1.2  2026-03-20
+    - Added CSV upload section at top of app (click or drag-and-drop)
+    - App now starts empty and requires a file upload to display data;
+      all CSV parsing runs entirely client-side in the browser
+    - Filters and dropdowns repopulate automatically after each upload
+    - Supports both New Student and Continuing Student report formats
+    - BUG (fixed in v1.3): CSV parser stripped quote characters during
+      line-splitting, causing column values to shift by one position
+
+  v1.1  2026-03-18
+    - Removed "Wants Transfer/Career Info" question column from Advisor
+      Drilldown tab; question remains visible on the Overall tab
+
+  v1.0  2026-03-18
+    - Initial release
+    - Parses EAB Navigate Appointment Feedback CSV and pivots to flat records
+      (one row per survey, questions as columns)
+    - Overall tab: % Yes per defined-response question, broken out by Location
+      with a Grand Total row; stat cards for total surveys, unique students,
+      number of locations, and number of advisors; location share bar chart
+    - Advisor Drilldown tab: per-advisor response rates split side-by-side into
+      Assigned students vs. Other students (matched via Assigned Staff column)
+    - Free Text tab: student comments filtered by Location and Advisor;
+      excludes "No Response" entries
+    - Flat Data tab: pivoted table view with downloadable CSV export
+    - Global filters: Appointment Date range and Major dropdown
+    - Dynamically handles Yes/No and rating-scale question types
+================================================================================
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -376,28 +420,7 @@
 </head>
 <body>
 
-<!-- METADATA
-  App: LaGuardia Appointment Feedback App
-  Version: 1.0
-  Release Date: March 18, 2026
-  Developed by: Josh Goldblatt using Claude
-  Changelog:
-    v1.0 (2026-03-18): Initial release. Features include:
-      - CSV upload and pivot to flat survey records
-      - Overall tab: defined-response % by location + grand total, unique students, total surveys, location share
-      - Advisor drilldown tab: per-advisor response %, split by assigned vs other students
-      - Free text tab: all comments filtered by location and advisor, excluding No Response
-      - Downloadable flat CSV
-      - Filters: Appointment Date range and Major
-      - Dynamic support for Yes/No and rating-scale question types
-    v1.1 (2026-03-18): Removed "Wants Transfer/Career Info" question from Advisor Drilldown tab.
-      Question remains visible on the Overall tab.
-    v1.2 (2026-03-20): Added CSV upload — app now starts empty, data loaded client-side.
-      Bug: CSV parser stripped quotes during line-splitting, causing column offset errors.
-    v1.3 (2026-03-20): Fixed CSV parser to preserve quote characters during line-splitting
-      so quoted fields containing commas (e.g. student names "Last, First") are parsed
-      correctly. Works with both New Student and Continuing Student report formats.
--->
+
 
 <div class="header">
   <h1>📚 LaGuardia Student Appointment Feedback App</h1>
