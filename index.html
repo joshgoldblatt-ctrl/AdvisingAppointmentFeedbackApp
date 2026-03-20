@@ -1,12 +1,17 @@
 <!--
 ================================================================================
   App:          LaGuardia Student Appointment Feedback App
-  Version:      1.3
+  Version:      1.4
   Released:     March 20, 2026
   Developed by: Josh Goldblatt using Claude (Anthropic)
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v1.4  2026-03-20
+    - Fixed garbled characters (e.g. â€™ instead of ') in free text comments
+      and CSV export by explicitly specifying UTF-8 encoding when reading
+      uploaded files via FileReader.readAsText()
+
   v1.3  2026-03-20
     - Fixed CSV parser: quotes are now preserved during the line-splitting
       pass so that splitRow() can correctly identify quoted fields containing
@@ -424,7 +429,7 @@
 
 <div class="header">
   <h1>📚 LaGuardia Student Appointment Feedback App</h1>
-  <div class="subtitle">Version 1.3 &mdash; Released March 20, 2026</div>
+  <div class="subtitle">Version 1.4 &mdash; Released March 20, 2026</div>
   <div class="subtitle">Developed by Josh Goldblatt using Claude</div>
 </div>
 
@@ -1021,7 +1026,7 @@ function handleFile(file) {
       setUploadStatus('error', '\u26a0 Error: ' + err.message);
     }
   };
-  reader.readAsText(file);
+  reader.readAsText(file, 'utf-8');
 }
 
 function setUploadStatus(type, msg) {
