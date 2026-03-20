@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LaGuardia Appointment Feedback App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --teal: #00897b;
+    --teal-light: #4db6ac;
+    --teal-pale: #e0f2f1;
+    --gold: #f2a84b;
+    --gold-pale: #fff8ee;
+    --red: #e05252;
+    --red-pale: #fdeaea;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --border: #e2e5ea;
+    --text: #1a2332;
+    --muted: #6b7a8d;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-md: 0 4px 24px rgba(0,0,0,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "DM Sans", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    color: white;
+    padding: 20px 32px 16px;
+  }
+  .header h1 {
+    font-family: "DM Serif Display", serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    margin-bottom: 4px;
+  }
+  .header .subtitle {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.6;
+  }
+
+  /* FILTERS BAR */
+  .filters-bar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .filters-bar label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .filters-bar select, .filters-bar input {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: "DM Sans", sans-serif;
+    background: white;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+  .filters-bar select:focus, .filters-bar input:focus { border-color: var(--teal); }
+  .filter-group { display: flex; align-items: center; gap: 8px; }
+  .filter-reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-family: "DM Sans", sans-serif;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-reset-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .filter-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .filter-count span { font-weight: 600; color: var(--teal); }
+
+  /* TABS */
+  .tabs-nav {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 32px;
+    gap: 0;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 14px 20px;
+    font-size: 13px;
+    font-family: "DM Sans", sans-serif;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+  /* MAIN CONTENT */
+  .main { padding: 24px 32px; max-width: 1400px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* STAT CARDS */
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--teal);
+  }
+  .stat-card.gold { border-top-color: var(--gold); }
+  .stat-card.navy { border-top-color: var(--navy); }
+  .stat-card.red { border-top-color: var(--red); }
+  .stat-val { font-family: "DM Serif Display", serif; font-size: 36px; color: var(--navy); line-height: 1; margin-bottom: 6px; }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; line-height: 1.4; }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-family: "DM Serif Display", serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--navy);
+    margin-bottom: 16px;
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* TABLES */
+  .table-wrap { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 28px; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--navy);
+    color: rgba(255,255,255,0.9);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 10px 14px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th.center { text-align: center; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfc; }
+  .total-row td { background: var(--teal-pale); font-weight: 600; border-bottom: none; }
+  .total-row:hover td { background: #cde8e5; }
+  td.center { text-align: center; }
+  td.location-cell { font-weight: 600; color: var(--navy); }
+  td.advisor-cell { font-weight: 500; }
+
+  /* PERCENT BARS */
+  .pct-cell { min-width: 120px; }
+  .pct-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .pct-bar-bg { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; min-width: 60px; }
+  .pct-bar-fill { height: 100%; border-radius: 3px; background: var(--teal); transition: width 0.4s ease; }
+  .pct-bar-fill.low { background: var(--red); }
+  .pct-bar-fill.mid { background: var(--gold); }
+  .pct-val { font-size: 13px; font-weight: 600; min-width: 38px; text-align: right; }
+
+  /* LOCATION BADGE */
+  .loc-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--teal-pale);
+    color: var(--teal);
+  }
+  .loc-badge.asap { background: #e8f4fd; color: #1565c0; }
+  .loc-badge.cd { background: #f3e5f5; color: #7b1fa2; }
+  .loc-badge.mecs { background: #fff3e0; color: #e65100; }
+  .loc-badge.sas { background: var(--teal-pale); color: var(--teal); }
+
+  /* ADVISOR MATCH BADGE */
+  .match-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .match-yes { background: #e8f5e9; color: #2e7d32; }
+  .match-no { background: #f5f5f5; color: #757575; }
+
+  /* FREE TEXT */
+  .freetext-filters { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .freetext-filters select {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: "DM Sans", sans-serif;
+    background: white;
+    outline: none;
+  }
+  .freetext-filters select:focus { border-color: var(--teal); }
+
+  .comment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .comment-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    border-left: 3px solid var(--teal);
+    transition: box-shadow 0.15s;
+  }
+  .comment-card:hover { box-shadow: var(--shadow-md); }
+  .comment-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+  .comment-name { font-weight: 600; font-size: 13px; color: var(--navy); }
+  .comment-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .comment-advisor { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .comment-text { font-size: 13px; line-height: 1.6; color: var(--text); }
+  .comment-count { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .comment-count span { font-weight: 600; color: var(--teal); }
+
+  /* DOWNLOAD */
+  .download-section { margin-bottom: 28px; }
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-family: "DM Sans", sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .download-btn:hover { background: #1a2e45; }
+  .download-btn svg { width: 15px; height: 15px; }
+
+  /* ADVISOR SPLIT TABLE */
+  .split-header { background: #1e3a52 !important; }
+  .assigned-col { background: #f0f9f8 !important; }
+  .other-col { background: #fafafa !important; }
+  .split-subheader th { background: #f0f9f8; color: var(--navy); font-size: 11px; border-bottom: 1px solid var(--border); }
+  .split-subheader th.other { background: #f5f5f5; }
+
+  /* LOCATION SHARE BAR */
+  .share-row { margin-bottom: 28px; }
+  .share-bars { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .share-item { margin-bottom: 14px; }
+  .share-item:last-child { margin-bottom: 0; }
+  .share-top { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
+  .share-name { font-weight: 500; }
+  .share-vals { color: var(--muted); font-size: 12px; }
+  .share-bg { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+  .share-fill { height: 100%; border-radius: 5px; }
+
+  /* COLORS for locations */
+  .fill-sas { background: var(--teal); }
+  .fill-asap { background: #1976d2; }
+  .fill-cd { background: #8e24aa; }
+  .fill-mecs { background: #e65100; }
+
+  /* NO DATA */
+  .no-data { padding: 40px; text-align: center; color: var(--muted); font-size: 14px; }
+
+  /* SCROLLABLE TABLE */
+  .table-scroll { overflow-x: auto; }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; cursor: help; }
+  .tooltip-wrap:hover .tooltip-box { display: block; }
+  .tooltip-box {
+    display: none;
+    position: absolute;
+    z-index: 100;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    color: white;
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+
+  /* UPLOAD BAR */
+  .upload-bar {
+    background: var(--navy);
+    border-bottom: 3px solid var(--teal);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .upload-bar .upload-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+  .upload-drop-zone {
+    flex: 1;
+    min-width: 260px;
+    max-width: 500px;
+    border: 2px dashed rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: rgba(255,255,255,0.04);
+  }
+  .upload-drop-zone:hover, .upload-drop-zone.drag-over {
+    border-color: var(--teal-light);
+    background: rgba(0,137,123,0.15);
+  }
+  .upload-drop-zone input[type="file"] { display: none; }
+  .upload-drop-icon { font-size: 20px; flex-shrink: 0; }
+  .upload-drop-text { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.4; }
+  .upload-drop-text strong { color: var(--teal-light); }
+  .upload-status {
+    font-size: 12px; padding: 6px 12px; border-radius: 20px;
+    font-weight: 600; white-space: nowrap;
+  }
+  .upload-status.ready { background: rgba(0,137,123,0.25); color: #80cbc4; }
+  .upload-status.error { background: rgba(224,82,82,0.25); color: #ef9a9a; }
+  .upload-status.empty { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.45); }
+  .empty-state { text-align: center; padding: 80px 32px; color: var(--muted); }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state h2 { font-family: "DM Serif Display", serif; font-size: 22px; color: var(--navy); margin-bottom: 8px; font-weight: 400; }
+  .empty-state p { font-size: 14px; max-width: 380px; margin: 0 auto; line-height: 1.6; }
+  @media (max-width: 768px) {
+    .main { padding: 16px; }
+    .filters-bar { padding: 12px 16px; }
+    .tabs-nav { padding: 0 16px; overflow-x: auto; }
+    .header { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- METADATA
+  App: LaGuardia Appointment Feedback App
+  Version: 1.0
+  Release Date: March 18, 2026
+  Developed by: Josh Goldblatt using Claude
+  Changelog:
+    v1.0 (2026-03-18): Initial release. Features include:
+      - CSV upload and pivot to flat survey records
+      - Overall tab: defined-response % by location + grand total, unique students, total surveys, location share
+      - Advisor drilldown tab: per-advisor response %, split by assigned vs other students
+      - Free text tab: all comments filtered by location and advisor, excluding No Response
+      - Downloadable flat CSV
+      - Filters: Appointment Date range and Major
+      - Dynamic support for Yes/No and rating-scale question types
+    v1.1 (2026-03-18): Removed "Wants Transfer/Career Info" question from Advisor Drilldown tab.
+      Question remains visible on the Overall tab.
+    v1.2 (2026-03-20): Added CSV upload — app now starts empty, data loaded client-side.
+      Bug: CSV parser stripped quotes during line-splitting, causing column offset errors.
+    v1.3 (2026-03-20): Fixed CSV parser to preserve quote characters during line-splitting
+      so quoted fields containing commas (e.g. student names "Last, First") are parsed
+      correctly. Works with both New Student and Continuing Student report formats.
+-->
+
+<div class="header">
+  <h1>📚 LaGuardia Student Appointment Feedback App</h1>
+  <div class="subtitle">Version 1.3 &mdash; Released March 20, 2026</div>
+  <div class="subtitle">Developed by Josh Goldblatt using Claude</div>
+</div>
+
+<div class="upload-bar">
+  <span class="upload-label">&#128194; Data Source</span>
+  <div class="upload-drop-zone" id="drop-zone" onclick="document.getElementById('csv-input').click()">
+    <input type="file" id="csv-input" accept=".csv">
+    <span class="upload-drop-icon">&#128196;</span>
+    <div class="upload-drop-text">
+      <strong>Click to upload</strong> or drag &amp; drop a CSV file<br>
+      <span style="font-size:11px;opacity:0.7;">Appointment Feedback report from EAB Navigate</span>
+    </div>
+  </div>
+  <div class="upload-status empty" id="upload-status">No file loaded</div>
+</div>
+
+<div class="filters-bar">
+  <div class="filter-group">
+    <label>From</label>
+    <input type="date" id="filter-date-from">
+  </div>
+  <div class="filter-group">
+    <label>To</label>
+    <input type="date" id="filter-date-to">
+  </div>
+  <div class="filter-group">
+    <label>Major</label>
+    <select id="filter-major">
+      <option value="">All Majors</option>
+    </select>
+  </div>
+  <button class="filter-reset-btn" onclick="resetFilters()">&#x21BA; Reset</button>
+  <div class="filter-count" id="filter-count">Showing <span id="fc-surveys">–</span> surveys · <span id="fc-students">–</span> unique students</div>
+</div>
+
+<nav class="tabs-nav">
+  <button class="tab-btn active" onclick="switchTab('overall')">📊 Overall</button>
+  <button class="tab-btn" onclick="switchTab('advisor')">👤 Advisor Drilldown</button>
+  <button class="tab-btn" onclick="switchTab('freetext')">💬 Free Text</button>
+  <button class="tab-btn" onclick="switchTab('data')">📋 Flat Data</button>
+</nav>
+
+<div class="main">
+
+  <!-- OVERALL TAB -->
+  <div class="tab-panel active" id="panel-overall">
+    <div class="stat-row" id="overall-stats"></div>
+
+    <div class="section-title">Survey Completion by Location</div>
+    <div class="share-row"><div class="share-bars" id="location-share"></div></div>
+
+    <div class="section-title">Defined-Response Questions by Location</div>
+    <div class="table-wrap table-scroll">
+      <table id="overall-table">
+        <thead id="overall-thead"></thead>
+        <tbody id="overall-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADVISOR TAB -->
+  <div class="tab-panel" id="panel-advisor">
+    <div class="section-title">Response Rates by Advisor</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+      <strong>Assigned</strong> = student's Assigned Staff includes the Appointment Organizer &nbsp;|&nbsp;
+      <strong>Other</strong> = student is not assigned to this advisor
+    </p>
+    <div class="table-wrap table-scroll">
+      <table id="advisor-table">
+        <thead id="advisor-thead"></thead>
+        <tbody id="advisor-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FREE TEXT TAB -->
+  <div class="tab-panel" id="panel-freetext">
+    <div class="freetext-filters">
+      <select id="ft-location-filter" onchange="renderFreeText()">
+        <option value="">All Locations</option>
+      </select>
+      <select id="ft-advisor-filter" onchange="renderFreeText()">
+        <option value="">All Advisors</option>
+      </select>
+    </div>
+    <div class="comment-count" id="ft-count"></div>
+    <div class="comment-grid" id="comment-grid"></div>
+  </div>
+
+  <!-- FLAT DATA TAB -->
+  <div class="tab-panel" id="panel-data">
+    <div class="download-section">
+      <button class="download-btn" onclick="downloadCSV()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Download Flat CSV (filtered)
+      </button>
+      <span style="font-size:12px;color:var(--muted);margin-left:12px;">One row per survey, questions pivoted as columns</span>
+    </div>
+    <div class="table-wrap table-scroll">
+      <table id="flat-table">
+        <thead id="flat-thead"></thead>
+        <tbody id="flat-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let RAW = {
+  surveys: [],
+  all_questions: {},
+  locations: [],
+  organizers: [],
+  majors: [],
+  dates: [],
+  advisor_match: {}
+};
+
+// ─── STATE ───────────────────────────────────────────────
+let filteredSurveys = [];
+let currentTab = 'overall';
+
+// ─── INIT ─────────────────────────────────────────────────
+function initFilters() {
+  restorePanelStructure();
+
+  var majorSel = document.getElementById('filter-major');
+  majorSel.innerHTML = '<option value="">All Majors</option>';
+  RAW.majors.forEach(function(m) {
+    var o = document.createElement('option'); o.value = m; o.textContent = m;
+    majorSel.appendChild(o);
+  });
+
+  var ftLoc = document.getElementById('ft-location-filter');
+  ftLoc.innerHTML = '<option value="">All Locations</option>';
+  RAW.locations.forEach(function(l) {
+    var o = document.createElement('option'); o.value = l; o.textContent = l;
+    ftLoc.appendChild(o);
+  });
+
+  var ftAdv = document.getElementById('ft-advisor-filter');
+  ftAdv.innerHTML = '<option value="">All Advisors</option>';
+  RAW.organizers.forEach(function(a) {
+    var o = document.createElement('option'); o.value = a; o.textContent = a;
+    ftAdv.appendChild(o);
+  });
+
+  if (RAW.dates.length) {
+    document.getElementById('filter-date-from').value = toInputDate(RAW.dates[0]);
+    document.getElementById('filter-date-to').value   = toInputDate(RAW.dates[RAW.dates.length - 1]);
+  }
+}
+
+function showEmptyState() {
+  var html = '<div class="empty-state">'
+    + '<div class="empty-icon">&#128194;</div>'
+    + '<h2>No data loaded yet</h2>'
+    + '<p>Upload an Appointment Feedback CSV file above to get started. '
+    + 'The app will automatically process and display the dashboards.</p>'
+    + '</div>';
+  ['panel-overall','panel-advisor','panel-freetext','panel-data'].forEach(function(id) {
+    document.getElementById(id).innerHTML = html;
+  });
+}
+
+function init() {
+  document.getElementById('filter-date-from').addEventListener('change', applyFilters);
+  document.getElementById('filter-date-to').addEventListener('change', applyFilters);
+  document.getElementById('filter-major').addEventListener('change', applyFilters);
+  setupUpload();
+  showEmptyState();
+}
+
+function toInputDate(d) {
+  // d is MM/DD/YYYY
+  if (!d) return '';
+  const [m, day, y] = d.split('/');
+  return y + '-' + m.padStart(2,'0') + '-' + day.padStart(2,'0');
+}
+function fromInputDate(s) {
+  if (!s) return null;
+  const [y, m, d] = s.split('-');
+  return m + '/' + d + '/' + y;
+}
+
+function resetFilters() {
+  if (RAW.dates.length) {
+    document.getElementById('filter-date-from').value = toInputDate(RAW.dates[0]);
+    document.getElementById('filter-date-to').value = toInputDate(RAW.dates[RAW.dates.length - 1]);
+  }
+  document.getElementById('filter-major').value = '';
+  applyFilters();
+}
+
+function applyFilters() {
+  const dateFrom = fromInputDate(document.getElementById('filter-date-from').value);
+  const dateTo = fromInputDate(document.getElementById('filter-date-to').value);
+  const major = document.getElementById('filter-major').value;
+
+  filteredSurveys = RAW.surveys.filter(s => {
+    if (dateFrom && compareDates(s['Appointment Date'], dateFrom) < 0) return false;
+    if (dateTo && compareDates(s['Appointment Date'], dateTo) > 0) return false;
+    if (major && s['Majors'] !== major) return false;
+    return true;
+  });
+
+  // Update advisor match
+  filteredSurveys.forEach(s => {
+    const key = s['Student ID'] + '|' + s['Response Date'] + '|' + s['Start Time'];
+    s._isAssigned = RAW.advisor_match[key] || false;
+  });
+
+  const uniqueStudents = new Set(filteredSurveys.map(s => s['Student ID'])).size;
+  document.getElementById('fc-surveys').textContent = filteredSurveys.length;
+  document.getElementById('fc-students').textContent = uniqueStudents;
+
+  renderAll();
+}
+
+function compareDates(a, b) {
+  // MM/DD/YYYY
+  if (!a || !b) return 0;
+  const [am, ad, ay] = a.split('/').map(Number);
+  const [bm, bd, by] = b.split('/').map(Number);
+  if (ay !== by) return ay - by;
+  if (am !== bm) return am - bm;
+  return ad - bd;
+}
+
+function renderAll() {
+  renderOverall();
+  renderAdvisor();
+  renderFreeText();
+  renderFlatData();
+}
+
+// ─── HELPERS ──────────────────────────────────────────────
+function getDefinedQuestions() {
+  return Object.entries(RAW.all_questions)
+    .filter(([q, t]) => t !== 'Free text')
+    .map(([q, t]) => ({ q, t }));
+}
+
+function getFreeTextQuestion() {
+  return Object.entries(RAW.all_questions)
+    .filter(([q, t]) => t === 'Free text')
+    .map(([q]) => q)[0] || null;
+}
+
+// For a list of surveys and a question, compute response stats
+function calcStats(surveys, question, type) {
+  const answers = surveys.map(s => s[question]).filter(a => a && a.trim() !== '');
+  const n = answers.length;
+  if (n === 0) return { n: 0, display: '–', pct: null };
+
+  if (type === 'Yes/No') {
+    const yes = answers.filter(a => a === 'Yes').length;
+    return { n, yes, no: n - yes, pct: yes / n, display: pct(yes / n) };
+  }
+  // Rating scale: numeric prefix (e.g. "1 Poor", "5 Excellent")
+  // Extract numeric values and average them
+  const nums = answers.map(a => {
+    const m = a.match(/^(\d+)/);
+    return m ? parseInt(m[1]) : null;
+  }).filter(v => v !== null);
+  if (nums.length === 0) return { n, display: '–', pct: null };
+  const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+  const maxVal = Math.max(...nums);
+  return { n, avg, pct: avg / maxVal, display: avg.toFixed(2) + ' avg' };
+}
+
+function pct(v) {
+  if (v === null || isNaN(v)) return '–';
+  return Math.round(v * 100) + '%';
+}
+
+function pctBar(pctVal, label) {
+  if (pctVal === null) return '<td class="center">–</td>';
+  const p = Math.round(pctVal * 100);
+  let cls = p >= 75 ? '' : p >= 50 ? 'mid' : 'low';
+  return `<td class="pct-cell"><div class="pct-bar-wrap">
+    <div class="pct-bar-bg"><div class="pct-bar-fill ${cls}" style="width:${p}%"></div></div>
+    <span class="pct-val">${p}%</span>
+  </div></td>`;
+}
+
+function locBadge(loc) {
+  const cls = loc.includes('ASAP') ? 'asap' : loc.includes('College Discovery') ? 'cd' : loc.includes('Math') ? 'mecs' : 'sas';
+  return `<span class="loc-badge ${cls}">${loc}</span>`;
+}
+
+function locFillClass(loc) {
+  if (loc.includes('ASAP')) return 'fill-asap';
+  if (loc.includes('College Discovery')) return 'fill-cd';
+  if (loc.includes('Math')) return 'fill-mecs';
+  return 'fill-sas';
+}
+
+function shortQ(q) {
+  // Shorten question for column header
+  if (q.includes('help I needed')) return 'Got Help Needed';
+  if (q.includes('transfer and/or career')) return 'Wants Transfer/Career Info';
+  if (q.includes('communications from my advisor')) return 'Receives Advisor Comms';
+  if (q.includes('who my assigned advisor')) return 'Knows Assigned Advisor';
+  return q.length > 40 ? q.slice(0, 40) + '…' : q;
+}
+
+// ─── OVERALL ──────────────────────────────────────────────
+function renderOverall() {
+  const qs = getDefinedQuestions();
+  const total = filteredSurveys.length;
+  const uniqueStudents = new Set(filteredSurveys.map(s => s['Student ID'])).size;
+
+  // Stats cards
+  const locCounts = {};
+  filteredSurveys.forEach(s => { locCounts[s['Location']] = (locCounts[s['Location']] || 0) + 1; });
+  document.getElementById('overall-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-label">Total Surveys Completed</div></div>
+    <div class="stat-card gold"><div class="stat-val">${uniqueStudents}</div><div class="stat-label">Unique Students</div></div>
+    <div class="stat-card navy"><div class="stat-val">${Object.keys(locCounts).length}</div><div class="stat-label">Advising Locations</div></div>
+    <div class="stat-card red"><div class="stat-val">${RAW.organizers.length}</div><div class="stat-label">Advisors with Responses</div></div>
+  `;
+
+  // Location share
+  const lsBars = RAW.locations.map(loc => {
+    const cnt = locCounts[loc] || 0;
+    const share = total > 0 ? cnt / total : 0;
+    return `<div class="share-item">
+      <div class="share-top"><span class="share-name">${loc}</span><span class="share-vals">${cnt} surveys · ${pct(share)}</span></div>
+      <div class="share-bg"><div class="share-fill ${locFillClass(loc)}" style="width:${Math.round(share*100)}%"></div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('location-share').innerHTML = lsBars || '<div class="no-data">No data</div>';
+
+  // Overall table
+  const thead = document.getElementById('overall-thead');
+  const tbody = document.getElementById('overall-tbody');
+
+  thead.innerHTML = `<tr>
+    <th>Location</th>
+    <th class="center"># Surveys</th>
+    ${qs.map(({q}) => `<th class="center tooltip-wrap">${shortQ(q)}<span class="tooltip-box">${q}</span></th>`).join('')}
+  </tr>`;
+
+  let rows = '';
+  const locs = RAW.locations.filter(l => filteredSurveys.some(s => s['Location'] === l));
+  locs.forEach(loc => {
+    const ls = filteredSurveys.filter(s => s['Location'] === loc);
+    const qCells = qs.map(({q, t}) => {
+      const stats = calcStats(ls, q, t);
+      return pctBar(stats.pct, stats.display);
+    }).join('');
+    rows += `<tr>
+      <td class="location-cell">${locBadge(loc)} ${loc}</td>
+      <td class="center">${ls.length}</td>
+      ${qCells}
+    </tr>`;
+  });
+
+  // Grand total row
+  const totalCells = qs.map(({q, t}) => {
+    const stats = calcStats(filteredSurveys, q, t);
+    return pctBar(stats.pct, stats.display);
+  }).join('');
+  rows += `<tr class="total-row">
+    <td>Grand Total / Average</td>
+    <td class="center">${total}</td>
+    ${totalCells}
+  </tr>`;
+
+  tbody.innerHTML = rows || `<tr><td colspan="${qs.length + 2}" class="no-data">No data matches current filters.</td></tr>`;
+}
+
+// ─── ADVISOR ──────────────────────────────────────────────
+function renderAdvisor() {
+  const qs = getDefinedQuestions().filter(({q}) => !q.includes('transfer and/or career'));
+  const thead = document.getElementById('advisor-thead');
+  const tbody = document.getElementById('advisor-tbody');
+
+  // Header: advisor | location | # assigned | # other | [assigned pct, other pct per question]
+  const qHeaders = qs.map(({q}) =>
+    `<th colspan="2" class="center split-header tooltip-wrap">${shortQ(q)}<span class="tooltip-box">${q}</span></th>`
+  ).join('');
+  const subHeaders = qs.map(() =>
+    `<th class="center assigned-col">Assigned</th><th class="center other-col">Other</th>`
+  ).join('');
+
+  thead.innerHTML = `
+    <tr>
+      <th>Advisor</th>
+      <th>Location</th>
+      <th class="center">Assigned #</th>
+      <th class="center">Other #</th>
+      ${qHeaders}
+    </tr>
+    <tr class="split-subheader">
+      <th></th><th></th><th></th><th></th>
+      ${subHeaders}
+    </tr>
+  `;
+
+  let rows = '';
+  const advisors = [...new Set(filteredSurveys.map(s => s['Appointment Organizer']))].sort();
+
+  advisors.forEach(adv => {
+    const advSurveys = filteredSurveys.filter(s => s['Appointment Organizer'] === adv);
+    const loc = advSurveys[0]?.['Location'] || '';
+    const assigned = advSurveys.filter(s => s._isAssigned);
+    const others = advSurveys.filter(s => !s._isAssigned);
+
+    const qCells = qs.map(({q, t}) => {
+      const sa = calcStats(assigned, q, t);
+      const so = calcStats(others, q, t);
+      const aCell = sa.n === 0 ? '<td class="center assigned-col" style="background:#f0f9f8">–</td>' :
+        `<td class="pct-cell assigned-col" style="background:#f0f9f8"><div class="pct-bar-wrap">
+          <div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${sa.pct!==null?Math.round(sa.pct*100):0}%"></div></div>
+          <span class="pct-val">${sa.pct!==null?Math.round(sa.pct*100)+'%':'–'}</span>
+        </div></td>`;
+      const oCell = so.n === 0 ? '<td class="center other-col" style="background:#fafafa">–</td>' :
+        `<td class="pct-cell other-col" style="background:#fafafa"><div class="pct-bar-wrap">
+          <div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${so.pct!==null?Math.round(so.pct*100):0}%;background:#90a4ae"></div></div>
+          <span class="pct-val">${so.pct!==null?Math.round(so.pct*100)+'%':'–'}</span>
+        </div></td>`;
+      return aCell + oCell;
+    }).join('');
+
+    rows += `<tr>
+      <td class="advisor-cell">${adv}</td>
+      <td>${locBadge(loc)}</td>
+      <td class="center" style="background:#f0f9f8">${assigned.length}</td>
+      <td class="center" style="background:#fafafa">${others.length}</td>
+      ${qCells}
+    </tr>`;
+  });
+
+  tbody.innerHTML = rows || `<tr><td colspan="${qs.length * 2 + 4}" class="no-data">No data matches current filters.</td></tr>`;
+}
+
+// ─── FREE TEXT ────────────────────────────────────────────
+function renderFreeText() {
+  const ftQ = getFreeTextQuestion();
+  if (!ftQ) {
+    document.getElementById('comment-grid').innerHTML = '<div class="no-data">No free-text question found.</div>';
+    return;
+  }
+
+  const locF = document.getElementById('ft-location-filter').value;
+  const advF = document.getElementById('ft-advisor-filter').value;
+
+  let surveys = filteredSurveys.filter(s => {
+    const ans = (s[ftQ] || '').trim();
+    if (!ans || ans === 'No Response') return false;
+    if (locF && s['Location'] !== locF) return false;
+    if (advF && s['Appointment Organizer'] !== advF) return false;
+    return true;
+  });
+
+  document.getElementById('ft-count').innerHTML = `Showing <span>${surveys.length}</span> comment${surveys.length !== 1 ? 's' : ''}`;
+
+  const cards = surveys.map(s => {
+    const ans = s[ftQ] || '';
+    const name = s['Student Name'] || '';
+    const advisor = s['Appointment Organizer'] || '';
+    const date = s['Appointment Date'] || '';
+    const loc = s['Location'] || '';
+    return `<div class="comment-card">
+      <div class="comment-meta">
+        <span class="comment-name">${escH(name)}</span>
+        <span class="comment-date">${escH(date)}</span>
+      </div>
+      <div class="comment-advisor">${locBadge(loc)} &nbsp; ${escH(advisor)}</div>
+      <div class="comment-text">${escH(ans)}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('comment-grid').innerHTML = cards || '<div class="no-data">No comments match the current filters.</div>';
+}
+
+// ─── FLAT DATA ────────────────────────────────────────────
+function renderFlatData() {
+  if (!filteredSurveys.length) {
+    document.getElementById('flat-thead').innerHTML = '';
+    document.getElementById('flat-tbody').innerHTML = '<tr><td class="no-data">No data</td></tr>';
+    return;
+  }
+
+  const flatCols = ['Student Name', 'Student ID', 'Majors', 'Location', 'Appointment Date', 'Appointment Organizer', 'Assigned Staff'];
+  const qs = getDefinedQuestions();
+  const ftQ = getFreeTextQuestion();
+  const allCols = [...flatCols, ...qs.map(x => x.q), ...(ftQ ? [ftQ] : [])];
+
+  document.getElementById('flat-thead').innerHTML =
+    '<tr>' + allCols.map(c => `<th>${escH(shortQ(c))}</th>`).join('') + '</tr>';
+
+  document.getElementById('flat-tbody').innerHTML =
+    filteredSurveys.slice(0, 200).map(s =>
+      '<tr>' + allCols.map(c => `<td>${escH(s[c] || '')}</td>`).join('') + '</tr>'
+    ).join('') + (filteredSurveys.length > 200 ? `<tr><td colspan="${allCols.length}" style="text-align:center;color:var(--muted);padding:12px">Showing first 200 of ${filteredSurveys.length} rows. Download CSV for full data.</td></tr>` : '');
+}
+
+// ─── CSV DOWNLOAD ─────────────────────────────────────────
+function downloadCSV() {
+  const flatCols = ['Student Name', 'Student ID', 'Email', 'Majors', 'Classification', 'Location', 'Student Service', 'Appointment Date', 'Start Time', 'End Time', 'Appointment Organizer', 'Assigned Staff', 'Is Assigned Advisor', 'Cumulative GPA', 'College', 'Degree'];
+  const qs = getDefinedQuestions();
+  const ftQ = getFreeTextQuestion();
+  const allCols = [...flatCols, ...qs.map(x => x.q), ...(ftQ ? [ftQ] : [])];
+
+  const rows = [allCols.map(csvEsc).join(',')];
+  filteredSurveys.forEach(s => {
+    const row = allCols.map(c => {
+      if (c === 'Is Assigned Advisor') return csvEsc(s._isAssigned ? 'Yes' : 'No');
+      return csvEsc(s[c] || '');
+    });
+    rows.push(row.join(','));
+  });
+
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'laguardia_feedback_flat.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function csvEsc(v) {
+  const s = String(v);
+  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function escH(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+init();
+
+// ─── UPLOAD SETUP ─────────────────────────────────────────
+function setupUpload() {
+  var input = document.getElementById('csv-input');
+  var zone  = document.getElementById('drop-zone');
+  input.addEventListener('change', function(e) {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+  });
+  zone.addEventListener('dragover', function(e) {
+    e.preventDefault(); zone.classList.add('drag-over');
+  });
+  zone.addEventListener('dragleave', function() {
+    zone.classList.remove('drag-over');
+  });
+  zone.addEventListener('drop', function(e) {
+    e.preventDefault(); zone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+}
+
+function handleFile(file) {
+  if (!file || !file.name.toLowerCase().endsWith('.csv')) {
+    setUploadStatus('error', '\u26a0 Please upload a .csv file');
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var rows = parseCSV(e.target.result);
+      if (!rows.length || !rows[0]['Student ID']) {
+        setUploadStatus('error', '\u26a0 Unrecognized file format');
+        return;
+      }
+      buildRAW(rows);
+      var uniqueCount = new Set(RAW.surveys.map(function(s){ return s['Student ID']; })).size;
+      setUploadStatus('ready', '\u2713 ' + file.name + ' \u2014 ' + RAW.surveys.length + ' surveys loaded');
+      var dropText = document.querySelector('#drop-zone .upload-drop-text');
+      if (dropText) {
+        dropText.innerHTML = '<strong>' + escH(file.name) + '</strong><br>'
+          + '<span style="font-size:11px;opacity:0.7;">'
+          + RAW.surveys.length + ' surveys \u00b7 ' + uniqueCount + ' unique students</span>';
+      }
+      initFilters();
+      applyFilters();
+    } catch(err) {
+      setUploadStatus('error', '\u26a0 Error: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function setUploadStatus(type, msg) {
+  var el = document.getElementById('upload-status');
+  if (!el) return;
+  el.className = 'upload-status ' + type;
+  el.textContent = msg;
+}
+
+// ─── CSV PARSING ──────────────────────────────────────────
+// KEY FIX: quotes are preserved in the line buffer so splitRow can identify
+// quoted fields correctly. Previously quotes were consumed during line-splitting
+// causing commas inside quoted fields (e.g. "Smith, John") to be treated as
+// field delimiters.
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+  var lines = [];
+  var line = '';
+  var inQ = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (c === '"') {
+      inQ = !inQ;
+      line += c;            // PRESERVE quote in output
+    } else if (c === '\r') {
+      // skip carriage returns
+    } else if (c === '\n' && !inQ) {
+      lines.push(line);
+      line = '';
+    } else {
+      line += c;
+    }
+  }
+  if (line.trim()) lines.push(line);
+
+  function splitRow(row) {
+    var fields = [];
+    var field = '';
+    var inQ = false;
+    for (var i = 0; i < row.length; i++) {
+      var c = row[i];
+      if (c === '"') {
+        if (inQ && row[i + 1] === '"') { field += '"'; i++; }
+        else { inQ = !inQ; }
+      } else if (c === ',' && !inQ) {
+        fields.push(field); field = '';
+      } else {
+        field += c;
+      }
+    }
+    fields.push(field);
+    return fields;
+  }
+
+  var headers = splitRow(lines[0]);
+  var rows = [];
+  for (var i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    var vals = splitRow(lines[i]);
+    var row = {};
+    headers.forEach(function(h, idx) {
+      row[h.trim()] = (vals[idx] !== undefined ? vals[idx] : '').trim();
+    });
+    rows.push(row);
+  }
+  return rows;
+}
+
+function normalizeAnswer(a) {
+  if (!a) return '';
+  a = a.trim();
+  if (a === '2 Yes') return 'Yes';
+  if (a === '1 No') return 'No';
+  if (a === 'No Response') return '';
+  return a;
+}
+
+function checkAdvisorMatch(organizer, assignedStaff) {
+  if (!organizer || !assignedStaff) return false;
+  var parts = assignedStaff.split(';');
+  for (var i = 0; i < parts.length; i++) {
+    var name = parts[i].split('(')[0].trim();
+    if (organizer.trim().toLowerCase() === name.toLowerCase()) return true;
+  }
+  return false;
+}
+
+// ─── BUILD RAW FROM PARSED ROWS ───────────────────────────
+function buildRAW(rows) {
+  var surveyMap = {};
+  var surveyOrder = [];
+  var allQuestions = {};
+
+  rows.forEach(function(row) {
+    var key = (row['Student ID'] || '') + '|' + (row['Response Date'] || '') + '|' + (row['Start Time'] || '');
+    if (!surveyMap[key]) {
+      surveyMap[key] = {
+        'Student Name':          row['Student Name']          || '',
+        'Student ID':            row['Student ID']            || '',
+        'Email':                 row['Email']                 || '',
+        'Location':              row['Location']              || '',
+        'Appointment Date':      row['Appointment Date']      || '',
+        'Response Date':         row['Response Date']         || '',
+        'Start Time':            row['Start Time']            || '',
+        'End Time':              row['End Time']              || '',
+        'Appointment Organizer': row['Appointment Organizer'] || '',
+        'Majors':                row['Majors']                || '',
+        'Assigned Staff':        row['Assigned Staff']        || '',
+        'Student Service':       row['Student Service']       || '',
+        'Classification':        row['Classification']        || '',
+        'Cumulative GPA':        row['Cumulative GPA']        || '',
+        'College':               row['College']               || '',
+        'Degree':                row['Degree']                || '',
+        'Template Name':         row['Template Name']         || ''
+      };
+      surveyOrder.push(key);
+    }
+    var q  = row['Question']      || '';
+    var qt = row['Question Type'] || '';
+    var a  = normalizeAnswer(row['Answer'] || '');
+    if (q) {
+      surveyMap[key][q] = a;
+      if (!allQuestions[q]) allQuestions[q] = qt;
+    }
+  });
+
+  var surveys = surveyOrder.map(function(k) { return surveyMap[k]; });
+
+  var advisorMatch = {};
+  surveys.forEach(function(s) {
+    var key = s['Student ID'] + '|' + s['Response Date'] + '|' + s['Start Time'];
+    var match = checkAdvisorMatch(s['Appointment Organizer'], s['Assigned Staff']);
+    advisorMatch[key] = match;
+    s._isAssigned = match;
+  });
+
+  function uniq(arr) {
+    var seen = {};
+    return arr.filter(function(v) {
+      if (!v || seen[v]) return false;
+      seen[v] = true; return true;
+    }).sort();
+  }
+
+  RAW.surveys       = surveys;
+  RAW.all_questions = allQuestions;
+  RAW.advisor_match = advisorMatch;
+  RAW.locations     = uniq(surveys.map(function(s) { return s['Location']; }));
+  RAW.organizers    = uniq(surveys.map(function(s) { return s['Appointment Organizer']; }));
+  RAW.majors        = uniq(surveys.map(function(s) { return s['Majors']; }));
+  RAW.dates         = uniq(surveys.map(function(s) { return s['Appointment Date']; }));
+}
+
+// ─── PANEL STRUCTURE RESTORE ──────────────────────────────
+function restorePanelStructure() {
+  document.getElementById('panel-overall').innerHTML =
+    '<div class="stat-row" id="overall-stats"></div>' +
+    '<div class="section-title">Survey Completion by Location</div>' +
+    '<div class="share-row"><div class="share-bars" id="location-share"></div></div>' +
+    '<div class="section-title">Defined-Response Questions by Location</div>' +
+    '<div class="table-wrap table-scroll"><table id="overall-table">' +
+      '<thead id="overall-thead"></thead><tbody id="overall-tbody"></tbody>' +
+    '</table></div>';
+
+  document.getElementById('panel-advisor').innerHTML =
+    '<div class="section-title">Response Rates by Advisor</div>' +
+    '<p style="font-size:12px;color:var(--muted);margin-bottom:16px;">' +
+      '<strong>Assigned</strong> = student\'s Assigned Staff includes the Appointment Organizer &nbsp;|&nbsp; ' +
+      '<strong>Other</strong> = student is not assigned to this advisor</p>' +
+    '<div class="table-wrap table-scroll"><table id="advisor-table">' +
+      '<thead id="advisor-thead"></thead><tbody id="advisor-tbody"></tbody>' +
+    '</table></div>';
+
+  document.getElementById('panel-freetext').innerHTML =
+    '<div class="freetext-filters">' +
+      '<select id="ft-location-filter" onchange="renderFreeText()"><option value="">All Locations</option></select>' +
+      '<select id="ft-advisor-filter" onchange="renderFreeText()"><option value="">All Advisors</option></select>' +
+    '</div>' +
+    '<div class="comment-count" id="ft-count"></div>' +
+    '<div class="comment-grid" id="comment-grid"></div>';
+
+  document.getElementById('panel-data').innerHTML =
+    '<div class="download-section">' +
+      '<button class="download-btn" onclick="downloadCSV()">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+          '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>' +
+        ' Download Flat CSV (filtered)' +
+      '</button>' +
+      '<span style="font-size:12px;color:var(--muted);margin-left:12px;">One row per survey, questions pivoted as columns</span>' +
+    '</div>' +
+    '<div class="table-wrap table-scroll"><table id="flat-table">' +
+      '<thead id="flat-thead"></thead><tbody id="flat-tbody"></tbody>' +
+    '</table></div>';
+}
+
+</script>
+</body>
+</html>
