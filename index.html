@@ -1,12 +1,37 @@
 <!--
 ================================================================================
   App:          LaGuardia Student Appointment Feedback App
-  Version:      1.4
-  Released:     March 20, 2026
-  Developed by: Josh Goldblatt using Claude (Anthropic)
+  Version:      1.5
+  Released:     December 8, 2026
+  Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v1.5  2026-12-08
+    - UI moved to the LaGuardia Standard Design, Mono, matching the
+      Advising Metrics App 9.0. No logic, parsing, filter, section-order or
+      export changes; the flat CSV is byte-for-byte the same as v1.4.
+      * Black, gray and white with one blue accent used only for meaning;
+        IBM Plex Sans / IBM Plex Mono; square corners, 1px borders, no
+        shadows; light and dark themes follow the system setting
+      * Header rebuilt as app name + outline title icon + one-line purpose,
+        with a Version / Released / Developed by box
+      * Emoji removed from the title, tabs, upload area, status messages and
+        empty state
+      * Headings, labels, tabs and buttons in sentence case, including the
+        short question labels used as table headers (for example
+        "Got help needed"). Navigate column names and the CSV export keep
+        their original wording
+      * Percent bars use a gray ramp (75%+ ink, 50-74% mid gray, under 50%
+        light gray) instead of teal / gold / red; the number stays beside
+        each bar
+      * Location badges and location share bars are neutral instead of one
+        color per office; the location name is always shown
+      * Advisor drilldown: Assigned columns sit on the gray wash with ink
+        bars, Other columns on white with gray bars
+    - Browser tab title now reads "LaGuardia Student Appointment Feedback
+      App", matching the heading
+
   v1.4  2026-03-20
     - Fixed garbled characters (e.g. â€™ instead of ') in free text comments
       and CSV export by explicitly specifying UTF-8 encoding when reading
@@ -52,395 +77,212 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LaGuardia Appointment Feedback App</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>LaGuardia Student Appointment Feedback App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --navy: #0d1b2a;
-    --teal: #00897b;
-    --teal-light: #4db6ac;
-    --teal-pale: #e0f2f1;
-    --gold: #f2a84b;
-    --gold-pale: #fff8ee;
-    --red: #e05252;
-    --red-pale: #fdeaea;
-    --bg: #f5f6f8;
-    --card: #ffffff;
-    --border: #e2e5ea;
-    --text: #1a2332;
-    --muted: #6b7a8d;
-    --radius: 12px;
-    --shadow: 0 2px 12px rgba(0,0,0,0.07);
-    --shadow-md: 0 4px 24px rgba(0,0,0,0.10);
+/* ============================================================================
+   DESIGN TOKENS (LaGuardia Standard Design, Mono).
+   Light values live in the bare :root. The two dark blocks redefine them.
+   ========================================================================== */
+:root{
+  --page:#ebebe9;
+  --paper:#ffffff;
+  --wash:#f4f4f3;
+  --ink:#141414;
+  --muted:#5c5c5a;
+  --faint:#8a8a87;
+  --line:#d6d6d3;
+  --line-strong:#8a8a87;
+  --key:#0b5c7a;
+  --key-soft:#e3eef2;
+  --ok:#2f6b45;      --ok-soft:#e3efe7;
+  --warn:#7a5a0c;    --warn-soft:#f1ede1;
+  --danger:#9a2f22;  --danger-soft:#f4e3e0;
+  --font-body:"IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#0e0e0e; --paper:#151515; --wash:#1f1f1f; --ink:#ededeb; --muted:#a3a3a0; --faint:#7c7c79;
+    --line:#363634; --line-strong:#6e6e6b; --key:#7cc4de; --key-soft:#16303a;
+    --ok:#8fcaa3; --ok-soft:#17281d; --warn:#e2cf8f; --warn-soft:#2b2718;
+    --danger:#eba195; --danger-soft:#331b17;
   }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0e0e0e; --paper:#151515; --wash:#1f1f1f; --ink:#ededeb; --muted:#a3a3a0; --faint:#7c7c79;
+  --line:#363634; --line-strong:#6e6e6b; --key:#7cc4de; --key-soft:#16303a;
+  --ok:#8fcaa3; --ok-soft:#17281d; --warn:#e2cf8f; --warn-soft:#2b2718;
+  --danger:#eba195; --danger-soft:#331b17;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--page)}
+body{background:var(--page);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+@media print{html,body{background:#fff}}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 64px;display:flex;flex-direction:column;gap:20px}
+a{color:var(--key)}
+:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.note{font-size:12.5px;color:var(--muted)}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "DM Sans", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+/* ---------- Header ---------- */
+h1{font-size:30px;font-weight:600;line-height:1.15;text-wrap:balance;display:flex;align-items:center;gap:10px}
+h1 .title-icon{flex:0 0 auto;width:28px;height:28px;color:var(--ink)}
+.brand-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+.subtitle{color:var(--muted);margin-top:8px;max-width:64ch}
+.meta-box{font-size:12.5px;color:var(--muted);line-height:1.7;display:grid;grid-template-columns:auto auto;gap:0 10px}
+.meta-box b{color:var(--ink);font-weight:600;text-align:right}
+.meta-box span{white-space:nowrap}
 
-  /* HEADER */
-  .header {
-    background: var(--navy);
-    color: white;
-    padding: 20px 32px 16px;
-  }
-  .header h1 {
-    font-family: "DM Serif Display", serif;
-    font-size: 22px;
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    margin-bottom: 4px;
-  }
-  .header .subtitle {
-    font-size: 12px;
-    color: rgba(255,255,255,0.55);
-    line-height: 1.6;
-  }
+/* ---------- Upload bar ---------- */
+.upload-bar{background:var(--paper);border:1px solid var(--line-strong);padding:14px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.upload-bar .upload-label{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.upload-drop-zone{flex:1;min-width:260px;max-width:500px;border:1px dashed var(--line-strong);padding:10px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;background:var(--wash)}
+.upload-drop-zone:hover,.upload-drop-zone.drag-over{border-color:var(--ink);border-style:solid}
+.upload-drop-zone input[type="file"]{display:none}
+.upload-drop-text{font-size:13.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.upload-drop-text strong{color:var(--ink);font-weight:600}
+.upload-hint{font-size:12px;color:var(--faint)}
+.upload-status{font-size:12px;font-weight:600;padding:2px 8px;border:1px solid transparent}
+.upload-status.ready{background:var(--ok-soft);color:var(--ok)}
+.upload-status.error{background:var(--danger-soft);color:var(--danger)}
+.upload-status.empty{background:var(--wash);color:var(--muted);border-color:var(--line)}
 
-  /* FILTERS BAR */
-  .filters-bar {
-    background: white;
-    border-bottom: 1px solid var(--border);
-    padding: 12px 32px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .filters-bar label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-  .filters-bar select, .filters-bar input {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 13px;
-    font-family: "DM Sans", sans-serif;
-    background: white;
-    color: var(--text);
-    outline: none;
-    cursor: pointer;
-  }
-  .filters-bar select:focus, .filters-bar input:focus { border-color: var(--teal); }
-  .filter-group { display: flex; align-items: center; gap: 8px; }
-  .filter-reset-btn {
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-family: "DM Sans", sans-serif;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .filter-reset-btn:hover { border-color: var(--teal); color: var(--teal); }
-  .filter-count {
-    font-size: 12px;
-    color: var(--muted);
-    margin-left: auto;
-    white-space: nowrap;
-  }
-  .filter-count span { font-weight: 600; color: var(--teal); }
+/* ---------- Filters bar ---------- */
+.filters-bar{background:var(--paper);border:1px solid var(--line-strong);padding:14px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.filters-bar label{font-size:12px;font-weight:600;color:var(--muted)}
+.filters-bar select,.filters-bar input,.freetext-filters select{font-family:var(--font-body);font-size:14px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:0;background:var(--paper);color:var(--ink);cursor:pointer;max-width:100%}
+.filter-group{display:flex;align-items:center;gap:8px}
+.filter-reset-btn{font-family:var(--font-body);font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;padding:8px 16px;border:1px solid var(--line);border-radius:0;background:none;color:var(--muted)}
+.filter-reset-btn:hover{border-color:var(--line-strong);color:var(--ink)}
+.filter-count{font-size:13.5px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.filter-count span{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 
-  /* TABS */
-  .tabs-nav {
-    background: white;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    padding: 0 32px;
-    gap: 0;
-  }
-  .tab-btn {
-    background: none;
-    border: none;
-    padding: 14px 20px;
-    font-size: 13px;
-    font-family: "DM Sans", sans-serif;
-    font-weight: 500;
-    color: var(--muted);
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  .tab-btn:hover { color: var(--text); }
-  .tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+/* ---------- Tabs ---------- */
+.tabs-nav{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line-strong)}
+.tab-btn{font-family:var(--font-body);font-size:14px;font-weight:500;background:none;color:var(--muted);border:1px solid transparent;border-bottom:0;padding:9px 18px;cursor:pointer;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
-  /* MAIN CONTENT */
-  .main { padding: 24px 32px; max-width: 1400px; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+/* ---------- Main ---------- */
+.main{min-width:0}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
 
-  /* STAT CARDS */
-  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
-  .stat-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 20px;
-    box-shadow: var(--shadow);
-    border-top: 3px solid var(--teal);
-  }
-  .stat-card.gold { border-top-color: var(--gold); }
-  .stat-card.navy { border-top-color: var(--navy); }
-  .stat-card.red { border-top-color: var(--red); }
-  .stat-val { font-family: "DM Serif Display", serif; font-size: 36px; color: var(--navy); line-height: 1; margin-bottom: 6px; }
-  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; line-height: 1.4; }
+/* ---------- Stat cards ---------- */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:28px}
+.stat-card{background:var(--paper);border:1px solid var(--line-strong);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.stat-val{font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat-label{font-size:12.5px;color:var(--muted)}
 
-  /* SECTION HEADERS */
-  .section-title {
-    font-family: "DM Serif Display", serif;
-    font-size: 18px;
-    font-weight: 400;
-    color: var(--navy);
-    margin-bottom: 16px;
-    margin-top: 28px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .section-title:first-child { margin-top: 0; }
-  .section-title::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
+/* ---------- Section headings ---------- */
+.section-title{font-size:19px;font-weight:600;margin-bottom:14px;margin-top:28px}
+.section-title:first-child{margin-top:0}
 
-  /* TABLES */
-  .table-wrap { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 28px; }
-  table { width: 100%; border-collapse: collapse; }
-  th {
-    background: var(--navy);
-    color: rgba(255,255,255,0.9);
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    padding: 10px 14px;
-    text-align: left;
-    white-space: nowrap;
-  }
-  th.center { text-align: center; }
-  td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #fafbfc; }
-  .total-row td { background: var(--teal-pale); font-weight: 600; border-bottom: none; }
-  .total-row:hover td { background: #cde8e5; }
-  td.center { text-align: center; }
-  td.location-cell { font-weight: 600; color: var(--navy); }
-  td.advisor-cell { font-weight: 500; }
+/* ---------- Tables ---------- */
+.table-wrap{background:var(--paper);border:1px solid var(--line-strong);margin-bottom:28px}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--wash);color:var(--muted);font-size:12px;font-weight:600;padding:7px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line-strong)}
+th.center{text-align:center}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.total-row td{background:var(--wash);font-weight:600;border-top:1px solid var(--line-strong);border-bottom:none}
+td.center{text-align:center;font-variant-numeric:tabular-nums}
+td.location-cell{font-weight:600}
+td.advisor-cell{font-weight:500;white-space:nowrap}
 
-  /* PERCENT BARS */
-  .pct-cell { min-width: 120px; }
-  .pct-bar-wrap { display: flex; align-items: center; gap: 8px; }
-  .pct-bar-bg { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; min-width: 60px; }
-  .pct-bar-fill { height: 100%; border-radius: 3px; background: var(--teal); transition: width 0.4s ease; }
-  .pct-bar-fill.low { background: var(--red); }
-  .pct-bar-fill.mid { background: var(--gold); }
-  .pct-val { font-size: 13px; font-weight: 600; min-width: 38px; text-align: right; }
+/* ---------- Percent bars (gray ramp, value always shown) ---------- */
+.pct-cell{min-width:120px}
+.pct-bar-wrap{display:flex;align-items:center;gap:8px}
+.pct-bar-bg{flex:1;height:8px;background:var(--line);overflow:hidden;min-width:60px}
+.pct-bar-fill{height:100%;background:var(--ink)}
+.pct-bar-fill.mid{background:var(--muted)}
+.pct-bar-fill.low{background:var(--line-strong)}
+.pct-bar-fill.other{background:var(--line-strong)}
+.pct-val{font-size:13px;font-weight:600;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
 
-  /* LOCATION BADGE */
-  .loc-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-    background: var(--teal-pale);
-    color: var(--teal);
-  }
-  .loc-badge.asap { background: #e8f4fd; color: #1565c0; }
-  .loc-badge.cd { background: #f3e5f5; color: #7b1fa2; }
-  .loc-badge.mecs { background: #fff3e0; color: #e65100; }
-  .loc-badge.sas { background: var(--teal-pale); color: var(--teal); }
+/* ---------- Location chip ---------- */
+.loc-badge{display:inline-block;padding:2px 8px;font-size:12px;font-weight:600;background:var(--wash);color:var(--muted);border:1px solid var(--line)}
 
-  /* ADVISOR MATCH BADGE */
-  .match-badge {
-    display: inline-block;
-    padding: 2px 7px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .match-yes { background: #e8f5e9; color: #2e7d32; }
-  .match-no { background: #f5f5f5; color: #757575; }
+/* ---------- Free text ---------- */
+.freetext-filters{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.comment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:28px}
+@media (max-width:820px){.comment-grid{grid-template-columns:minmax(0,1fr)}}
+.comment-card{background:var(--paper);border:1px solid var(--line-strong);padding:14px 16px;min-width:0}
+.comment-meta{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.comment-name{font-weight:600;font-size:13.5px}
+.comment-date{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.comment-advisor{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.comment-text{font-size:13.5px;line-height:1.6;overflow-wrap:anywhere}
+.comment-count{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.comment-count span{font-weight:600;color:var(--ink)}
 
-  /* FREE TEXT */
-  .freetext-filters { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-  .freetext-filters select {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 13px;
-    font-family: "DM Sans", sans-serif;
-    background: white;
-    outline: none;
-  }
-  .freetext-filters select:focus { border-color: var(--teal); }
+/* ---------- Download ---------- */
+.download-section{margin-bottom:20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 0}
+.download-btn{font-family:var(--font-body);font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border:1px solid var(--ink);border-radius:0;background:var(--ink);color:var(--paper)}
+.download-btn svg{width:15px;height:15px}
 
-  .comment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-bottom: 28px; }
-  .comment-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    box-shadow: var(--shadow);
-    border-left: 3px solid var(--teal);
-    transition: box-shadow 0.15s;
-  }
-  .comment-card:hover { box-shadow: var(--shadow-md); }
-  .comment-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
-  .comment-name { font-weight: 600; font-size: 13px; color: var(--navy); }
-  .comment-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
-  .comment-advisor { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-  .comment-text { font-size: 13px; line-height: 1.6; color: var(--text); }
-  .comment-count { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
-  .comment-count span { font-weight: 600; color: var(--teal); }
+/* ---------- Advisor split table ---------- */
+th.assigned-col,td.assigned-col{background:var(--wash)}
+th.other-col,td.other-col{background:var(--paper)}
+.split-subheader th{font-size:12px}
 
-  /* DOWNLOAD */
-  .download-section { margin-bottom: 28px; }
-  .download-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--navy);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 18px;
-    font-size: 13px;
-    font-family: "DM Sans", sans-serif;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .download-btn:hover { background: #1a2e45; }
-  .download-btn svg { width: 15px; height: 15px; }
+/* ---------- Location share bars ---------- */
+.share-row{margin-bottom:28px}
+.share-bars{background:var(--paper);border:1px solid var(--line-strong);padding:16px}
+.share-item{margin-bottom:12px}
+.share-item:last-child{margin-bottom:0}
+.share-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:5px;font-size:13.5px}
+.share-name{font-weight:500}
+.share-vals{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.share-bg{height:14px;background:var(--wash)}
+.share-fill{height:100%;background:var(--ink)}
 
-  /* ADVISOR SPLIT TABLE */
-  .split-header { background: #1e3a52 !important; }
-  .assigned-col { background: #f0f9f8 !important; }
-  .other-col { background: #fafafa !important; }
-  .split-subheader th { background: #f0f9f8; color: var(--navy); font-size: 11px; border-bottom: 1px solid var(--border); }
-  .split-subheader th.other { background: #f5f5f5; }
+/* ---------- No data / empty state ---------- */
+.no-data{padding:40px;text-align:center;color:var(--faint);font-size:14px}
+.empty-state{text-align:center;padding:48px 20px;color:var(--faint)}
+.empty-state h2{font-size:19px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.empty-state p{font-size:14px;max-width:380px;margin:0 auto;line-height:1.6}
 
-  /* LOCATION SHARE BAR */
-  .share-row { margin-bottom: 28px; }
-  .share-bars { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
-  .share-item { margin-bottom: 14px; }
-  .share-item:last-child { margin-bottom: 0; }
-  .share-top { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
-  .share-name { font-weight: 500; }
-  .share-vals { color: var(--muted); font-size: 12px; }
-  .share-bg { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
-  .share-fill { height: 100%; border-radius: 5px; }
+/* ---------- Tooltip (full question text) ---------- */
+.tooltip-wrap{position:relative;cursor:help}
+.tooltip-wrap:hover .tooltip-box{display:block}
+.tooltip-box{display:none;position:absolute;z-index:100;bottom:125%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:12px;font-weight:400;padding:6px 10px;white-space:nowrap;pointer-events:none}
 
-  /* COLORS for locations */
-  .fill-sas { background: var(--teal); }
-  .fill-asap { background: #1976d2; }
-  .fill-cd { background: #8e24aa; }
-  .fill-mecs { background: #e65100; }
-
-  /* NO DATA */
-  .no-data { padding: 40px; text-align: center; color: var(--muted); font-size: 14px; }
-
-  /* SCROLLABLE TABLE */
-  .table-scroll { overflow-x: auto; }
-
-  /* TOOLTIP */
-  .tooltip-wrap { position: relative; cursor: help; }
-  .tooltip-wrap:hover .tooltip-box { display: block; }
-  .tooltip-box {
-    display: none;
-    position: absolute;
-    z-index: 100;
-    bottom: 125%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--navy);
-    color: white;
-    font-size: 11px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
-
-  /* UPLOAD BAR */
-  .upload-bar {
-    background: var(--navy);
-    border-bottom: 3px solid var(--teal);
-    padding: 16px 32px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .upload-bar .upload-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: rgba(255,255,255,0.7);
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    white-space: nowrap;
-  }
-  .upload-drop-zone {
-    flex: 1;
-    min-width: 260px;
-    max-width: 500px;
-    border: 2px dashed rgba(255,255,255,0.25);
-    border-radius: 10px;
-    padding: 10px 18px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
-    background: rgba(255,255,255,0.04);
-  }
-  .upload-drop-zone:hover, .upload-drop-zone.drag-over {
-    border-color: var(--teal-light);
-    background: rgba(0,137,123,0.15);
-  }
-  .upload-drop-zone input[type="file"] { display: none; }
-  .upload-drop-icon { font-size: 20px; flex-shrink: 0; }
-  .upload-drop-text { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.4; }
-  .upload-drop-text strong { color: var(--teal-light); }
-  .upload-status {
-    font-size: 12px; padding: 6px 12px; border-radius: 20px;
-    font-weight: 600; white-space: nowrap;
-  }
-  .upload-status.ready { background: rgba(0,137,123,0.25); color: #80cbc4; }
-  .upload-status.error { background: rgba(224,82,82,0.25); color: #ef9a9a; }
-  .upload-status.empty { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.45); }
-  .empty-state { text-align: center; padding: 80px 32px; color: var(--muted); }
-  .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; }
-  .empty-state h2 { font-family: "DM Serif Display", serif; font-size: 22px; color: var(--navy); margin-bottom: 8px; font-weight: 400; }
-  .empty-state p { font-size: 14px; max-width: 380px; margin: 0 auto; line-height: 1.6; }
-  @media (max-width: 768px) {
-    .main { padding: 16px; }
-    .filters-bar { padding: 12px 16px; }
-    .tabs-nav { padding: 0 16px; overflow-x: auto; }
-    .header { padding: 16px; }
-  }
+@media (max-width:768px){
+  .wrap{padding:20px 12px 48px}
+  .filter-count{margin-left:0}
+}
 </style>
 </head>
 <body>
+<div class="wrap">
 
-
-
-<div class="header">
-  <h1>📚 LaGuardia Student Appointment Feedback App</h1>
-  <div class="subtitle">Version 1.4 &mdash; Released March 20, 2026</div>
-  <div class="subtitle">Developed by Josh Goldblatt using Claude</div>
-</div>
+<header class="header">
+  <div class="brand-row">
+    <div>
+      <h1><span>LaGuardia Student Appointment Feedback App</span><svg class="title-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16v11.5H10l-4.5 4v-4H4z"/><path d="M8.5 10.2l2.4 2.4 4.6-4.8"/></svg></h1>
+      <p class="subtitle">Summarizes the Navigate Appointment Feedback report: how students answered the post-appointment survey, by location and by advisor, with their free-text comments.</p>
+    </div>
+    <div class="meta-box">
+      <b>Version:</b><span>1.5</span>
+      <b>Released:</b><span>December 8, 2026</span>
+      <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
+    </div>
+  </div>
+</header>
 
 <div class="upload-bar">
-  <span class="upload-label">&#128194; Data Source</span>
+  <span class="upload-label">Data source</span>
   <div class="upload-drop-zone" id="drop-zone" onclick="document.getElementById('csv-input').click()">
     <input type="file" id="csv-input" accept=".csv">
-    <span class="upload-drop-icon">&#128196;</span>
     <div class="upload-drop-text">
       <strong>Click to upload</strong> or drag &amp; drop a CSV file<br>
-      <span style="font-size:11px;opacity:0.7;">Appointment Feedback report from EAB Navigate</span>
+      <span class="upload-hint">Appointment Feedback report from EAB Navigate</span>
     </div>
   </div>
   <div class="upload-status empty" id="upload-status">No file loaded</div>
@@ -448,28 +290,28 @@
 
 <div class="filters-bar">
   <div class="filter-group">
-    <label>From</label>
+    <label for="filter-date-from">From</label>
     <input type="date" id="filter-date-from">
   </div>
   <div class="filter-group">
-    <label>To</label>
+    <label for="filter-date-to">To</label>
     <input type="date" id="filter-date-to">
   </div>
   <div class="filter-group">
-    <label>Major</label>
+    <label for="filter-major">Major</label>
     <select id="filter-major">
-      <option value="">All Majors</option>
+      <option value="">All majors</option>
     </select>
   </div>
-  <button class="filter-reset-btn" onclick="resetFilters()">&#x21BA; Reset</button>
+  <button class="filter-reset-btn" onclick="resetFilters()">Reset</button>
   <div class="filter-count" id="filter-count">Showing <span id="fc-surveys">–</span> surveys · <span id="fc-students">–</span> unique students</div>
 </div>
 
 <nav class="tabs-nav">
-  <button class="tab-btn active" onclick="switchTab('overall')">📊 Overall</button>
-  <button class="tab-btn" onclick="switchTab('advisor')">👤 Advisor Drilldown</button>
-  <button class="tab-btn" onclick="switchTab('freetext')">💬 Free Text</button>
-  <button class="tab-btn" onclick="switchTab('data')">📋 Flat Data</button>
+  <button class="tab-btn active" onclick="switchTab('overall')">Overall</button>
+  <button class="tab-btn" onclick="switchTab('advisor')">Advisor drilldown</button>
+  <button class="tab-btn" onclick="switchTab('freetext')">Free text</button>
+  <button class="tab-btn" onclick="switchTab('data')">Flat data</button>
 </nav>
 
 <div class="main">
@@ -478,10 +320,10 @@
   <div class="tab-panel active" id="panel-overall">
     <div class="stat-row" id="overall-stats"></div>
 
-    <div class="section-title">Survey Completion by Location</div>
+    <div class="section-title">Survey completion by location</div>
     <div class="share-row"><div class="share-bars" id="location-share"></div></div>
 
-    <div class="section-title">Defined-Response Questions by Location</div>
+    <div class="section-title">Defined-response questions by location</div>
     <div class="table-wrap table-scroll">
       <table id="overall-table">
         <thead id="overall-thead"></thead>
@@ -492,8 +334,8 @@
 
   <!-- ADVISOR TAB -->
   <div class="tab-panel" id="panel-advisor">
-    <div class="section-title">Response Rates by Advisor</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+    <div class="section-title">Response rates by advisor</div>
+    <p class="note" style="margin-bottom:16px;">
       <strong>Assigned</strong> = student's Assigned Staff includes the Appointment Organizer &nbsp;|&nbsp;
       <strong>Other</strong> = student is not assigned to this advisor
     </p>
@@ -509,10 +351,10 @@
   <div class="tab-panel" id="panel-freetext">
     <div class="freetext-filters">
       <select id="ft-location-filter" onchange="renderFreeText()">
-        <option value="">All Locations</option>
+        <option value="">All locations</option>
       </select>
       <select id="ft-advisor-filter" onchange="renderFreeText()">
-        <option value="">All Advisors</option>
+        <option value="">All advisors</option>
       </select>
     </div>
     <div class="comment-count" id="ft-count"></div>
@@ -524,9 +366,9 @@
     <div class="download-section">
       <button class="download-btn" onclick="downloadCSV()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        Download Flat CSV (filtered)
+        Download flat CSV (filtered)
       </button>
-      <span style="font-size:12px;color:var(--muted);margin-left:12px;">One row per survey, questions pivoted as columns</span>
+      <span class="note" style="margin-left:12px;">One row per survey, questions pivoted as columns</span>
     </div>
     <div class="table-wrap table-scroll">
       <table id="flat-table">
@@ -537,6 +379,8 @@
   </div>
 
 </div>
+
+</div><!-- /.wrap -->
 
 <script>
 let RAW = {
@@ -558,21 +402,21 @@ function initFilters() {
   restorePanelStructure();
 
   var majorSel = document.getElementById('filter-major');
-  majorSel.innerHTML = '<option value="">All Majors</option>';
+  majorSel.innerHTML = '<option value="">All majors</option>';
   RAW.majors.forEach(function(m) {
     var o = document.createElement('option'); o.value = m; o.textContent = m;
     majorSel.appendChild(o);
   });
 
   var ftLoc = document.getElementById('ft-location-filter');
-  ftLoc.innerHTML = '<option value="">All Locations</option>';
+  ftLoc.innerHTML = '<option value="">All locations</option>';
   RAW.locations.forEach(function(l) {
     var o = document.createElement('option'); o.value = l; o.textContent = l;
     ftLoc.appendChild(o);
   });
 
   var ftAdv = document.getElementById('ft-advisor-filter');
-  ftAdv.innerHTML = '<option value="">All Advisors</option>';
+  ftAdv.innerHTML = '<option value="">All advisors</option>';
   RAW.organizers.forEach(function(a) {
     var o = document.createElement('option'); o.value = a; o.textContent = a;
     ftAdv.appendChild(o);
@@ -586,7 +430,6 @@ function initFilters() {
 
 function showEmptyState() {
   var html = '<div class="empty-state">'
-    + '<div class="empty-icon">&#128194;</div>'
     + '<h2>No data loaded yet</h2>'
     + '<p>Upload an Appointment Feedback CSV file above to get started. '
     + 'The app will automatically process and display the dashboards.</p>'
@@ -731,10 +574,10 @@ function locFillClass(loc) {
 
 function shortQ(q) {
   // Shorten question for column header
-  if (q.includes('help I needed')) return 'Got Help Needed';
-  if (q.includes('transfer and/or career')) return 'Wants Transfer/Career Info';
-  if (q.includes('communications from my advisor')) return 'Receives Advisor Comms';
-  if (q.includes('who my assigned advisor')) return 'Knows Assigned Advisor';
+  if (q.includes('help I needed')) return 'Got help needed';
+  if (q.includes('transfer and/or career')) return 'Wants transfer/career info';
+  if (q.includes('communications from my advisor')) return 'Receives advisor comms';
+  if (q.includes('who my assigned advisor')) return 'Knows assigned advisor';
   return q.length > 40 ? q.slice(0, 40) + '…' : q;
 }
 
@@ -748,10 +591,10 @@ function renderOverall() {
   const locCounts = {};
   filteredSurveys.forEach(s => { locCounts[s['Location']] = (locCounts[s['Location']] || 0) + 1; });
   document.getElementById('overall-stats').innerHTML = `
-    <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-label">Total Surveys Completed</div></div>
-    <div class="stat-card gold"><div class="stat-val">${uniqueStudents}</div><div class="stat-label">Unique Students</div></div>
-    <div class="stat-card navy"><div class="stat-val">${Object.keys(locCounts).length}</div><div class="stat-label">Advising Locations</div></div>
-    <div class="stat-card red"><div class="stat-val">${RAW.organizers.length}</div><div class="stat-label">Advisors with Responses</div></div>
+    <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-label">Total surveys completed</div></div>
+    <div class="stat-card"><div class="stat-val">${uniqueStudents}</div><div class="stat-label">Unique students</div></div>
+    <div class="stat-card"><div class="stat-val">${Object.keys(locCounts).length}</div><div class="stat-label">Advising locations</div></div>
+    <div class="stat-card"><div class="stat-val">${RAW.organizers.length}</div><div class="stat-label">Advisors with responses</div></div>
   `;
 
   // Location share
@@ -771,7 +614,7 @@ function renderOverall() {
 
   thead.innerHTML = `<tr>
     <th>Location</th>
-    <th class="center"># Surveys</th>
+    <th class="center"># surveys</th>
     ${qs.map(({q}) => `<th class="center tooltip-wrap">${shortQ(q)}<span class="tooltip-box">${q}</span></th>`).join('')}
   </tr>`;
 
@@ -796,7 +639,7 @@ function renderOverall() {
     return pctBar(stats.pct, stats.display);
   }).join('');
   rows += `<tr class="total-row">
-    <td>Grand Total / Average</td>
+    <td>Grand total / average</td>
     <td class="center">${total}</td>
     ${totalCells}
   </tr>`;
@@ -844,14 +687,14 @@ function renderAdvisor() {
     const qCells = qs.map(({q, t}) => {
       const sa = calcStats(assigned, q, t);
       const so = calcStats(others, q, t);
-      const aCell = sa.n === 0 ? '<td class="center assigned-col" style="background:#f0f9f8">–</td>' :
-        `<td class="pct-cell assigned-col" style="background:#f0f9f8"><div class="pct-bar-wrap">
+      const aCell = sa.n === 0 ? '<td class="center assigned-col">–</td>' :
+        `<td class="pct-cell assigned-col"><div class="pct-bar-wrap">
           <div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${sa.pct!==null?Math.round(sa.pct*100):0}%"></div></div>
           <span class="pct-val">${sa.pct!==null?Math.round(sa.pct*100)+'%':'–'}</span>
         </div></td>`;
-      const oCell = so.n === 0 ? '<td class="center other-col" style="background:#fafafa">–</td>' :
-        `<td class="pct-cell other-col" style="background:#fafafa"><div class="pct-bar-wrap">
-          <div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${so.pct!==null?Math.round(so.pct*100):0}%;background:#90a4ae"></div></div>
+      const oCell = so.n === 0 ? '<td class="center other-col">–</td>' :
+        `<td class="pct-cell other-col"><div class="pct-bar-wrap">
+          <div class="pct-bar-bg"><div class="pct-bar-fill other" style="width:${so.pct!==null?Math.round(so.pct*100):0}%"></div></div>
           <span class="pct-val">${so.pct!==null?Math.round(so.pct*100)+'%':'–'}</span>
         </div></td>`;
       return aCell + oCell;
@@ -860,8 +703,8 @@ function renderAdvisor() {
     rows += `<tr>
       <td class="advisor-cell">${adv}</td>
       <td>${locBadge(loc)}</td>
-      <td class="center" style="background:#f0f9f8">${assigned.length}</td>
-      <td class="center" style="background:#fafafa">${others.length}</td>
+      <td class="center assigned-col">${assigned.length}</td>
+      <td class="center other-col">${others.length}</td>
       ${qCells}
     </tr>`;
   });
@@ -1000,7 +843,7 @@ function setupUpload() {
 
 function handleFile(file) {
   if (!file || !file.name.toLowerCase().endsWith('.csv')) {
-    setUploadStatus('error', '\u26a0 Please upload a .csv file');
+    setUploadStatus('error', 'Please upload a .csv file');
     return;
   }
   var reader = new FileReader();
@@ -1008,22 +851,22 @@ function handleFile(file) {
     try {
       var rows = parseCSV(e.target.result);
       if (!rows.length || !rows[0]['Student ID']) {
-        setUploadStatus('error', '\u26a0 Unrecognized file format');
+        setUploadStatus('error', 'Unrecognized file format');
         return;
       }
       buildRAW(rows);
       var uniqueCount = new Set(RAW.surveys.map(function(s){ return s['Student ID']; })).size;
-      setUploadStatus('ready', '\u2713 ' + file.name + ' \u2014 ' + RAW.surveys.length + ' surveys loaded');
+      setUploadStatus('ready', file.name + ' \u2014 ' + RAW.surveys.length + ' surveys loaded');
       var dropText = document.querySelector('#drop-zone .upload-drop-text');
       if (dropText) {
         dropText.innerHTML = '<strong>' + escH(file.name) + '</strong><br>'
-          + '<span style="font-size:11px;opacity:0.7;">'
+          + '<span class="upload-hint">'
           + RAW.surveys.length + ' surveys \u00b7 ' + uniqueCount + ' unique students</span>';
       }
       initFilters();
       applyFilters();
     } catch(err) {
-      setUploadStatus('error', '\u26a0 Error: ' + err.message);
+      setUploadStatus('error', 'Error: ' + err.message);
     }
   };
   reader.readAsText(file, 'utf-8');
@@ -1185,16 +1028,16 @@ function buildRAW(rows) {
 function restorePanelStructure() {
   document.getElementById('panel-overall').innerHTML =
     '<div class="stat-row" id="overall-stats"></div>' +
-    '<div class="section-title">Survey Completion by Location</div>' +
+    '<div class="section-title">Survey completion by location</div>' +
     '<div class="share-row"><div class="share-bars" id="location-share"></div></div>' +
-    '<div class="section-title">Defined-Response Questions by Location</div>' +
+    '<div class="section-title">Defined-response questions by location</div>' +
     '<div class="table-wrap table-scroll"><table id="overall-table">' +
       '<thead id="overall-thead"></thead><tbody id="overall-tbody"></tbody>' +
     '</table></div>';
 
   document.getElementById('panel-advisor').innerHTML =
-    '<div class="section-title">Response Rates by Advisor</div>' +
-    '<p style="font-size:12px;color:var(--muted);margin-bottom:16px;">' +
+    '<div class="section-title">Response rates by advisor</div>' +
+    '<p class="note" style="margin-bottom:16px;">' +
       '<strong>Assigned</strong> = student\'s Assigned Staff includes the Appointment Organizer &nbsp;|&nbsp; ' +
       '<strong>Other</strong> = student is not assigned to this advisor</p>' +
     '<div class="table-wrap table-scroll"><table id="advisor-table">' +
@@ -1203,8 +1046,8 @@ function restorePanelStructure() {
 
   document.getElementById('panel-freetext').innerHTML =
     '<div class="freetext-filters">' +
-      '<select id="ft-location-filter" onchange="renderFreeText()"><option value="">All Locations</option></select>' +
-      '<select id="ft-advisor-filter" onchange="renderFreeText()"><option value="">All Advisors</option></select>' +
+      '<select id="ft-location-filter" onchange="renderFreeText()"><option value="">All locations</option></select>' +
+      '<select id="ft-advisor-filter" onchange="renderFreeText()"><option value="">All advisors</option></select>' +
     '</div>' +
     '<div class="comment-count" id="ft-count"></div>' +
     '<div class="comment-grid" id="comment-grid"></div>';
@@ -1214,9 +1057,9 @@ function restorePanelStructure() {
       '<button class="download-btn" onclick="downloadCSV()">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
           '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>' +
-        ' Download Flat CSV (filtered)' +
+        ' Download flat CSV (filtered)' +
       '</button>' +
-      '<span style="font-size:12px;color:var(--muted);margin-left:12px;">One row per survey, questions pivoted as columns</span>' +
+      '<span class="note" style="margin-left:12px;">One row per survey, questions pivoted as columns</span>' +
     '</div>' +
     '<div class="table-wrap table-scroll"><table id="flat-table">' +
       '<thead id="flat-thead"></thead><tbody id="flat-tbody"></tbody>' +
